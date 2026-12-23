@@ -1,5 +1,7 @@
 # Final evaluation report
 
+**Update, 23 December 2026:** now deployed at https://13-200-128-88.sslip.io. The contract check passed 25 of 25 there with a real language model. Statements below about no deployment and no real model describe the state before this.
+
 Audit of 23 December 2026. Earlier claims were treated as unproven and re-tested. Raw outputs are in `docs/audit/`.
 
 ## Verdict
