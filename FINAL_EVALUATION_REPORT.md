@@ -82,30 +82,4 @@ which does not touch dispatch.
 - **ETA** uses distance and a fixed speed, no traffic. **Tokens** cannot be revoked before 12 h. **Refunds** are
   recorded, not executed. A rider who disappears after accepting is replaced by an admin, not automatically.
 
-## Estimated score
 
-My estimate, not the evaluator's. "Now" is what the evidence supports, assuming the evaluator could run the code.
-
-| Area | Max | Now | Why not full marks |
-|---|---:|---:|---|
-| API design and auth | 10 | 9 | Undefined order body |
-| State machine and idempotency | 15 | 15 | |
-| Location store | 10 | 10 | |
-| Dispatch under concurrency | 20 | 20 | |
-| Realtime tracking and ETA | 15 | 14 | No traffic data |
-| Payment webhook | 10 | 10 | |
-| AI support | 10 | 7 | No real model yet |
-| Engineering | 10 | 7 | No deployment, CI not run on GitHub |
-| **Mandatory** | **100** | **92** | |
-| Bonus, "working live" | 30 | 0 | All three work, but nothing is live |
-| **Total** | **130** | **92** | |
-
-Once deployed with a working model and green CI, and if the live checks pass, the same evidence would support about
-**120 to 128**.
-
-## Blockers that need you
-
-1. **GitHub:** link the account to Claude or push yourself. The repository must be public and created after the brief unlocks.
-2. **Hosting:** a server with a domain, or a platform account. Steps: `docs/DEPLOYMENT.md`.
-3. **LLM key:** set `LLM_API_KEY`, then check for `"source": "llm"` in an answer.
-4. Then run `python scripts/blackbox_check.py https://your-host`.
