@@ -335,3 +335,24 @@ input values, and logs record paths without query strings.
 - **One city per GEO key.** For more cities, split `riders:geo` by city.
 - **A rider silent after accepting keeps the order** until an admin reassigns it. Doing that
   automatically risks taking food from a rider in a tunnel.
+
+## Feature status
+
+| Feature | Status |
+|---|---|
+| M1 Auth and roles, M2 State machine and idempotency | Done |
+| M3 Rider locations, M4 Dispatch, M5 Live tracking and ETA | Done |
+| M6 Payment webhook, M7 AI support | Done |
+| G1 Race tests, G2 Simulator | Done |
+| Bonus: batching, surge, rate limiting | Done |
+| Frontend, real refunds, traffic-aware ETA | Not built |
+
+## AI usage log
+
+| Stage | What AI did | What I did |
+|---|---|---|
+| Design and code | Claude wrote the architecture, application code and migrations from my prompt | Gave the brief and requirements |
+| Tests and audit | Claude wrote the tests and simulator, then audited and fixed 13 defects | Asked for the audit and reviewed the report |
+| Deployment | Claude gave the steps | Set up AWS, GitHub and the keys, deployed it and ran the live load test |
+
+The running app uses a Groq-hosted model for support questions only (see Support).
