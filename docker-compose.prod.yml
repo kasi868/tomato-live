@@ -1,0 +1,18 @@
+# Public HTTPS on one server:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+# Needs DOMAIN in .env, pointing at this host, with ports 80 and 443 open.
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment: { DOMAIN: "${DOMAIN:?set DOMAIN in .env}" }
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "caddy:/data"]
+    depends_on: { api: { condition: service_healthy } }
+
+  api:
+    ports: !reset []
+    deploy: { replicas: 2 }
+
+volumes:
+  caddy:

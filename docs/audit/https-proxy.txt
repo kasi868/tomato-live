@@ -1,0 +1,9 @@
+webhook 200
+rider at +0 m: event after 5 ms, eta 546 s
+rider at +444 m: event after 12 ms, eta 437 s
+rider at +888 m: event after 5 ms, eta 328 s
+rider at +1332 m: event after 6 ms, eta 218 s
+rider at +1776 m: event after 5 ms, eta 109 s
+rider at +2220 m: event after 4 ms, eta 60 s
+last event DELIVERED 0
+support x60 through 2 replicas: Counter({429: 40, 200: 20})

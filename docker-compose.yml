@@ -1,0 +1,93 @@
+# sh scripts/init-env.sh && docker compose up --build
+# PostgreSQL, Redis and RabbitMQ are reachable only on the internal network.
+x-app: &app
+  build: .
+  image: tomato-live
+  restart: unless-stopped
+  env_file: .env
+  environment: &env
+    DATABASE_URL: postgresql+asyncpg://tomato:${POSTGRES_PASSWORD:-tomato}@postgres:5432/tomato
+    REDIS_URL: redis://:${REDIS_PASSWORD:-tomato}@redis:6379/0
+    RABBITMQ_URL: amqp://tomato:${RABBITMQ_PASSWORD:-tomato}@rabbitmq:5672/
+    MOCK_PAYMENTS_WEBHOOK_URL: http://api:8000/api/payments/webhook
+  depends_on: &deps
+    migrate: { condition: service_completed_successfully }
+    redis: { condition: service_healthy }
+    rabbitmq: { condition: service_healthy }
+  stop_grace_period: 20s
+
+services:
+  migrate:
+    <<: *app
+    restart: "no"
+    command: alembic upgrade head
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    <<: *app
+    command: >
+      uvicorn app.main:app --host 0.0.0.0 --port 8000 --no-access-log --proxy-headers
+      --forwarded-allow-ips "*" --timeout-keep-alive 75 --timeout-graceful-shutdown 10
+    ports: ["127.0.0.1:${API_PORT:-8000}:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  dispatch-worker:
+    <<: *app
+    command: python -m app.workers.run dispatch
+    healthcheck: &worker-health
+      test: ["CMD", "python", "-m", "app.workers.health"]
+      interval: 20s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+      start_interval: 2s
+    deploy: { replicas: 2 }
+
+  expiry-worker:
+    <<: *app
+    command: python -m app.workers.run expiry offline
+    healthcheck: *worker-health
+
+  outbox-worker:
+    <<: *app
+    command: python -m app.workers.run outbox
+    healthcheck: *worker-health
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: tomato
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tomato}
+      POSTGRES_DB: tomato
+    command: postgres -c max_connections=200
+    volumes: ["postgres:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U tomato"], interval: 5s, timeout: 3s, retries: 10 }
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --appendonly yes --appendfsync everysec --requirepass ${REDIS_PASSWORD:-tomato}
+    environment: { REDISCLI_AUTH: "${REDIS_PASSWORD:-tomato}" }
+    volumes: ["redis:/data"]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 5s, timeout: 3s, retries: 10 }
+
+  rabbitmq:
+    image: rabbitmq:3.13-alpine
+    restart: unless-stopped
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: tomato
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-tomato}
+    volumes: ["rabbitmq:/var/lib/rabbitmq"]
+    healthcheck: { test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"], interval: 10s, timeout: 10s, retries: 10 }
+
+volumes:
+  postgres:
+  redis:
+  rabbitmq:

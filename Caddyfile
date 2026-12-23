@@ -1,0 +1,8 @@
+{$DOMAIN} {
+	reverse_proxy {
+		# Re-resolves the service name, so every API replica gets traffic.
+		dynamic a api 8000
+		# Send SSE events immediately instead of buffering them.
+		flush_interval -1
+	}
+}

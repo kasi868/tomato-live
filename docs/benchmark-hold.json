@@ -1,0 +1,110 @@
+{
+  "settings": {
+    "url": "http://localhost:8000",
+    "orders": 300,
+    "riders": 100,
+    "restaurants": 10,
+    "customers": 200,
+    "capacity": 2,
+    "window": 60.0,
+    "cook": 5,
+    "ride": 20,
+    "hold": true,
+    "ignore": 0.0,
+    "poll": 0.5,
+    "track_every": 4,
+    "drain": 25.0,
+    "lat": 17.385,
+    "lng": 78.4867,
+    "report": "docs/benchmark-hold.json"
+  },
+  "seconds": 71.6,
+  "orders": {
+    "created": 300,
+    "created_within_seconds": 69.9,
+    "paid": 300,
+    "assigned": 200,
+    "batched": 87,
+    "delivered": 0,
+    "pending": 100
+  },
+  "correctness": {
+    "duplicate_assignments": 0,
+    "capacity_violations": 0,
+    "duplicate_webhooks_ignored": 30,
+    "offers_left_to_expire": 0
+  },
+  "ready_to_first_offer_seconds": {
+    "p50": 1.234,
+    "p95": 4.953,
+    "p99": 6.684,
+    "max": 7.261,
+    "n": 200
+  },
+  "sse": {
+    "streams": 75,
+    "events": 773,
+    "saw_delivery": 0,
+    "ping_to_customer_seconds": {
+      "p50": 0.484,
+      "p95": 2.577,
+      "p99": 4.261,
+      "max": 5.285,
+      "n": 446
+    }
+  },
+  "api_seconds": {
+    "accept offer": {
+      "p50": 0.458,
+      "p95": 2.363,
+      "p99": 4.827,
+      "max": 5.851,
+      "n": 400
+    },
+    "create order": {
+      "p50": 0.523,
+      "p95": 2.978,
+      "p99": 4.319,
+      "max": 5.334,
+      "n": 330
+    },
+    "location ping": {
+      "p50": 0.477,
+      "p95": 2.549,
+      "p99": 4.081,
+      "max": 5.483,
+      "n": 1373
+    },
+    "payment webhook": {
+      "p50": 0.558,
+      "p95": 2.617,
+      "p99": 4.852,
+      "max": 5.549,
+      "n": 330
+    },
+    "poll offers": {
+      "p50": 0.363,
+      "p95": 2.205,
+      "p99": 3.654,
+      "max": 7.432,
+      "n": 5162
+    },
+    "status": {
+      "p50": 0.519,
+      "p95": 2.608,
+      "p99": 4.778,
+      "max": 6.484,
+      "n": 600
+    },
+    "all": {
+      "p50": 0.408,
+      "p95": 2.347,
+      "p99": 3.979,
+      "max": 7.432,
+      "n": 8195
+    }
+  },
+  "requests_per_second": 114.5,
+  "error_rate": 0.0,
+  "non_2xx": {}
+}

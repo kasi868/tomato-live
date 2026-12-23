@@ -1,0 +1,18 @@
+offer open, SIGKILL all workers
+late accept with no workers running: 409 in 0.0s {"error":{"code":"OFFER_EXPIRED","message":"This offer expired and moved to another rider","details":{}}}
+after restart, new offer in 1.0s: True other rider
+--- redis stopped
+GET order: 200 in 0.7s {"id":"7e0d0bbb-3d8d-44ab-8b05-c0cec465b595","status":"READY","total":250,"currency":"INR","payment_status":"SUCCEEDED","customer_
+ask: 200 in 3.5s {"answer":"Your order is READY and Eval rider 1 is collecting it. I cannot give a reliable arrival time right now.","order_id":"7e
+ping: 503 in 1.4s {"error":{"code":"SERVICE_UNAVAILABLE","message":"A required service is temporarily unavailable, please retry","details":{}}}
+PICKED_UP: 200 in 0.0s {"id":"7e0d0bbb-3d8d-44ab-8b05-c0cec465b595","status":"PICKED_UP","total":250,"currency":"INR","payment_status":"SUCCEEDED","custo
+ready: 503 in 0.7s {"status":"not_ready","checks":{"database":"ok","redis":"down","workers":"down"}}
+eval: 503 in 1.4s {"error":{"code":"SERVICE_UNAVAILABLE","message":"A required service is temporarily unavailable, please retry","details":{}}}
+ready again 1.2s after redis restart (empty)
+ping: 200 in 0.0s {"rider_id":"a18be62d-3f6e-4cd2-8317-9b9c9f52abb5","accepted":true,"online":true,"recorded_at":"2026-12-23T05:41:37.523800Z"}
+after repair: eta 955266 PICKED_UP
+--- postgres stopped
+GET order: 503 in 0.0s {"error":{"code":"SERVICE_UNAVAILABLE","message":"A required service is temporarily unavailable, please retry","details":{}}}
+ready: 503 in 0.0s {"status":"not_ready","checks":{"database":"down","redis":"ok","workers":"ok"}}
+ping (redis only): 200 in 0.0s {"rider_id":"a18be62d-3f6e-4cd2-8317-9b9c9f52abb5","accepted":true,"online":true,"recorded_at":"2026-12-23T05:42:04Z"}
+dispatch works again: True 2.2s after postgres start

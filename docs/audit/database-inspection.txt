@@ -1,0 +1,54 @@
+Final code: contract check, README example and the 300-order run against the containers.
+Inspected with SQL written for the audit, then with scripts/audit.py.
+orders by status
+  status   | count 
+-----------+-------
+ DELIVERED |   302
+
+orders ever assigned to more than one rider (nobody was reassigned in these runs)
+ count 
+-------
+     0
+
+offers of one order whose time windows overlap
+ count 
+-------
+     0
+
+highest number of orders any rider held at one moment, from assignment intervals, against capacity
+ max_held | capacity 
+----------+----------
+        2 |        2
+
+accepted at or after 30 s, and range of expiry times
+ late |       min       |       max       | expired 
+------+-----------------+-----------------+---------
+    0 | 00:00:30.087858 | 00:00:30.506713 |      16
+
+delivered orders vs payments vs distinct payment events
+ count | count | count 
+-------+-------+-------
+   302 |   302 |   302
+
+riders still holding capacity
+ count 
+-------
+     0
+
+READY to offer creation, from database timestamps (seconds)
+  n  |  p50  |  p95  |  p99  |  max  
+-----+-------+-------+-------+-------
+ 302 | 0.122 | 0.321 | 0.632 | 0.993
+
+OK   orders_with_two_live_assignments: 0
+OK   orders_with_two_accepted_offers_live: 0
+OK   riders_over_capacity_now: 0
+OK   riders_over_capacity_ever: 0
+OK   load_counter_mismatch: 0
+OK   finished_orders_holding_capacity: 0
+OK   late_accepts: 0
+OK   illegal_transitions: 0
+OK   history_disagrees_with_order: 0
+OK   accepted_before_payment: 0
+OK   orders_paid_twice: 0
+OK   ready_orders_lost: 0

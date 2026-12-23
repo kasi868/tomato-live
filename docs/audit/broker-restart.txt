@@ -1,0 +1,4 @@
+queued, no dispatch worker: tomato.dispatch	1	true
+after broker restart: tomato.dispatch	1	true
+offer from the surviving message (no sweeper running): True 0.8s
+outbox reconnected, new order offered: True 0.1s

@@ -1,0 +1,43 @@
+ok   NUL in item name 422 {"error":{"code":"VALIDATION_ERROR","message":"Request validation failed","details":{"fields":[{"field":"body"
+ok   lone surrogate in item name 422 {"error":{"code":"VALIDATION_ERROR","message":"Request validation failed","details":{"fields":[{"field":"body.
+ok   deep nesting 400 {"error":{"code":"BAD_REQUEST","message":"There was an error parsing the body","details":{}}}
+ok   body is list 422 {"error":{"code":"VALIDATION_ERROR","message":"Request validation failed","details":{"fields":[{"field":"body"
+ok   huge int qty 422 {"error":{"code":"VALIDATION_ERROR","message":"Request validation failed","details":{"fields":[{"field":"body.
+ok   price 1e999999 422 {"error":{"code":"VALIDATION_ERROR","message":"Request validation failed","details":{"fields":[{"field":"body.
+ok   price string 1E+400000000 422 {"error":{"code":"VALIDATION_ERROR","message":"Request validation failed","details":{"fields":[{"field":"body.
+ok   lat NaN 422 {"error":{"code":"VALIDATION_ERROR","message":"Request validation failed","details":{"fields":[{"field":"body.
+ok   bool quantity 201 {"id":"c0fc97b4-25f9-4be6-b191-065db44fa2e3","status":"PLACED","total":5,"currency":"INR","payment_status":"PE
+ok   NUL menu id 422 {"error":{"code":"VALIDATION_ERROR","message":"Request validation failed","details":{"fields":[{"field":"body"
+ok   50 items x50x100000 201 {"id":"0bb8f403-2c94-4a2d-8a2c-03a105659142","status":"PLACED","total":250000000,"currency":"INR","payment_sta
+ok   ping ts 0001-01-01T00:00:00 422 {"error":{"code":"VALIDATION_ERROR","message":"Request validation failed","details":{"fields":[{"field":"body.
+ok   ping ts 9999-12-31T23:59:59Z 200 {"rider_id":"42af62e2-5de0-4826-81e9-6bd568ab418e","accepted":true,"online":true,"recorded_at":"2026-12-23T05:
+ok   ping ts 1e+18 422 {"error":{"code":"VALIDATION_ERROR","message":"Request validation failed","details":{"fields":[{"field":"body.
+ok   ping ts -1e+18 422 {"error":{"code":"VALIDATION_ERROR","message":"Request validation failed","details":{"fields":[{"field":"body.
+ok   ping ts 2026-01-01 200 {"rider_id":"42af62e2-5de0-4826-81e9-6bd568ab418e","accepted":false,"online":true,"recorded_at":"2026-12-23T05
+ok   ping after odd timestamps still accepted 200 {"rider_id":"42af62e2-5de0-4826-81e9-6bd568ab418e","accepted":true,"online":true,"recorded_at":"2026-12-23T05:
+ok   register NUL name 422 {"error":{"code":"VALIDATION_ERROR","message":"Request validation failed","details":{"fields":[{"field":"body"
+ok   register surrogate 422 {"error":{"code":"VALIDATION_ERROR","message":"Request validation failed","details":{"fields":[{"field":"body"
+ok   login NUL mail 422 {"error":{"code":"VALIDATION_ERROR","message":"Request validation failed","details":{"fields":[{"field":"body"
+ok   login surrogate pw 422 {"error":{"code":"VALIDATION_ERROR","message":"Request validation failed","details":{"fields":[{"field":"body"
+ok   cancel NUL reason 422 {"error":{"code":"VALIDATION_ERROR","message":"Request validation failed","details":{"fields":[{"field":"body"
+ok   status int 422 {"error":{"code":"VALIDATION_ERROR","message":"Request validation failed","details":{"fields":[{"field":"body.
+ok   ask NUL 422 {"error":{"code":"VALIDATION_ERROR","message":"Request validation failed","details":{"fields":[{"field":"body"
+ok   ask bad order id 422 {"error":{"code":"VALIDATION_ERROR","message":"Request validation failed","details":{"fields":[{"field":"body"
+ok   menu price inf 422 {"error":{"code":"VALIDATION_ERROR","message":"Request validation failed","details":{"fields":[{"field":"body.
+ok   hook amount 1e999999 422 {"error":{"code":"INVALID_EVENT","message":"Webhook body is not a valid payment event","details":{}}}
+ok   hook amount huge exp str 422 {"error":{"code":"INVALID_EVENT","message":"Webhook body is not a valid payment event","details":{}}}
+ok   hook amount null 422 {"error":{"code":"INVALID_EVENT","message":"Webhook body is not a valid payment event","details":{}}}
+ok   hook amount true 422 {"error":{"code":"INVALID_EVENT","message":"Webhook body is not a valid payment event","details":{}}}
+ok   hook id surrogate 422 {"error":{"code":"INVALID_EVENT","message":"Webhook body is not a valid payment event","details":{}}}
+ok   hook id upper NUL 422 {"error":{"code":"INVALID_EVENT","message":"Webhook body is not a valid payment event","details":{}}}
+ok   hook deep 422 {"error":{"code":"INVALID_EVENT","message":"Webhook body is not a valid payment event","details":{}}}
+ok   hook data list 422 {"error":{"code":"INVALID_EVENT","message":"Webhook body is not a valid payment event","details":{}}}
+ok   hook bad utf8 422 {"error":{"code":"INVALID_EVENT","message":"Webhook body is not a valid payment event","details":{}}}
+ok   hook id int 422 {"error":{"code":"INVALID_EVENT","message":"Webhook body is not a valid payment event","details":{}}}
+ok   hook type surrogate 422 {"error":{"code":"INVALID_EVENT","message":"Webhook body is not a valid payment event","details":{}}}
+ok   hook amount upper-hex sig 200 {"received":true,"status":"processed"}
+ok   same event, re-serialised by provider 200 {"received":true,"status":"duplicate"}
+ok   uppercase hex signature 401 {"error":{"code":"INVALID_SIGNATURE","message":"Signature does not match","details":{}}}
+ok   HEAD/OPTIONS 405 {"error":{"code":"METHOD_NOT_ALLOWED","message":"Method Not Allowed","details":{}}}
+password spraying: 429s in 90 tries: 21
+one customer, 300 orders at once: Counter({201: 300})

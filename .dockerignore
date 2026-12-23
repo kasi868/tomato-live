@@ -1,0 +1,9 @@
+.git
+.venv
+.env
+tests
+docs
+**/__pycache__
+.*_cache
+.coverage*
+dump.rdb

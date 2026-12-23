@@ -1,0 +1,11 @@
+ruff: All checks passed!
+format: 73 files already formatted
+mypy: Success: no issues found in 51 source files
+No new upgrade operations detected.
+migrations: down and up again ok
+No known vulnerabilities found
+133 passed in 105.16s (0:01:45)
+TOTAL                               2537     71    97%
+30 passed in 89.26s (0:01:29)
+30 passed in 70.55s (0:01:10)
+30 passed in 87.62s (0:01:27)

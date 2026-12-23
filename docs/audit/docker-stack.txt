@@ -1,0 +1,42 @@
+SERVICE           STATUS                      PORTS
+api               Up 10 seconds (healthy)     127.0.0.1:8000->8000/tcp
+dispatch-worker   Up 10 seconds (healthy)     8000/tcp
+dispatch-worker   Up 10 seconds (healthy)     8000/tcp
+expiry-worker     Up 9 seconds (healthy)      8000/tcp
+migrate           Exited (0) 14 seconds ago   
+outbox-worker     Up 10 seconds (healthy)     8000/tcp
+postgres          Up 21 seconds (healthy)     
+rabbitmq          Up 21 seconds (healthy)     
+redis             Up 21 seconds (healthy)     
+{"status":"ready","checks":{"database":"ok","redis":"ok","workers":"ok"}}
+PASS  GET /docs
+PASS  eval actors shape
+PASS  create order
+PASS  idempotent retry
+PASS  same key, other body: 409
+PASS  no token: 401
+PASS  other customer: 403
+PASS  illegal PLACED -> READY: 409
+PASS  unpaid order not accepted: 409
+PASS  forged webhook: 401
+PASS  stale webhook: 401
+PASS  valid webhook
+PASS  replayed webhook changes nothing
+PASS  restaurant accepts
+PASS  nearest rider gets the offer
+      offered 0.22s after READY
+PASS  one rider at a time
+PASS  unanswered offer moves on after 30 s
+      moved after 30.7s
+PASS  late accept: 409
+PASS  next rider accepts
+PASS  repeat accept is harmless
+PASS  other rider cannot pick up: 403
+PASS  support matches the real status
+      [deterministic_fallback] Your order is PICKED_UP: the rider has your food and is on the way. Estimated time to delivery: about 2 min.
+PASS  support hides other orders: 403
+PASS  tracking stream ended with DELIVERED
+PASS  ETA falls as the rider approaches
+      ETAs [235, 91]
+
+0 failure(s)

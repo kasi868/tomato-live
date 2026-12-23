@@ -1,0 +1,13 @@
+fastapi
+uvicorn[standard]
+sqlalchemy[asyncio]>=2.0.40,<2.1
+asyncpg
+alembic
+redis
+aio-pika
+pydantic
+pydantic-settings
+pyjwt
+argon2-cffi
+httpx
+prometheus-client
