@@ -11,6 +11,18 @@ Python 3.12 · FastAPI · PostgreSQL 16 · Redis 7 · RabbitMQ · SQLAlchemy 2.0
 **More:** [walkthrough answers](docs/WALKTHROUGH.md) · [deployment](docs/DEPLOYMENT.md) ·
 [final evaluation report](FINAL_EVALUATION_REPORT.md)
 
+## Demo logins
+
+Live API: https://13-200-128-88.sslip.io/docs
+
+| Role | Email | Password |
+|---|---|---|
+| Customer | customer@tomato.demo | TomatoDemo2026 |
+| Restaurant | restaurant@tomato.demo | TomatoDemo2026 |
+| Rider | rider@tomato.demo | TomatoDemo2026 |
+
+Log in with `POST /api/auth/login`, then paste the token under **Authorize**. Test data only.
+
 ## Run it
 
 ```bash
