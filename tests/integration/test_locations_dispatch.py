@@ -143,6 +143,70 @@ async def test_admin_reassigns_before_pickup(world, http, sql):
     assert (await w.set_status(other, order, "PICKED_UP")).status_code == 200
 
 
+# --- riders who vanish after accepting ---------------------------------------
+async def vanish(redis_direct, sql, rider, order, seconds=400):
+    now = (await redis_direct.time())[0]
+    await redis_direct.zrem("riders:seen", rider["id"])
+    await redis_direct.hset(f"rider:{rider['id']}:loc", "at", now - seconds)
+    await sql("UPDATE orders SET assigned_at = now() - interval '400 seconds' WHERE id = :o", o=order["id"])
+
+
+async def test_order_leaves_a_silent_rider(world, sql, redis_direct):
+    from app.workers.offline_rider_worker import reassign_abandoned
+
+    w = await world(riders=2)
+    order, rider = await w.assigned()
+    other = next(r for r in w.riders if r != rider)
+    await vanish(redis_direct, sql, rider, order)
+    suspects = {}
+    await reassign_abandoned(suspects, 1000)
+    assert (order["id"], rider["id"]) in suspects  # first sighting only starts the clock
+    assert (await w.get(order))["rider_id"] == rider["id"]
+    assert await reassign_abandoned(suspects, 1031) == 1
+    _, offer = await w.find_offer(order, riders=[other])
+    assert (await w.accept(other, offer)).status_code == 200
+    assert (await w.set_status(rider, order, "PICKED_UP")).status_code == 403  # back too late
+    load = await sql("SELECT active_load FROM riders WHERE id = :r", r=rider["id"])
+    assert load[0][0] == 0
+    audit = await sql("SELECT actor_id FROM audit_logs WHERE subject = :o", o=order["id"])
+    assert [row[0] for row in audit] == [None]
+
+
+async def test_order_stays_with_a_rider_who_is_fine(world, sql, redis_direct):
+    from app.workers.offline_rider_worker import reassign_abandoned
+
+    w = await world(riders=4, capacity=1)
+    held = [await w.assigned() for _ in range(4)]
+    (_, returned), (food, collected), (_, unknown), (_, short) = held
+    suspects = {}
+    for order, rider in held:
+        await vanish(redis_direct, sql, rider, order, seconds=120 if rider == short else 400)
+    await redis_direct.delete(f"rider:{unknown['id']}:loc")  # Redis lost the data: not the rider's fault
+    await reassign_abandoned(suspects, 1000)
+    assert {pair[1] for pair in suspects} >= {returned["id"], collected["id"]}
+    assert not {unknown["id"], short["id"]} & {pair[1] for pair in suspects}
+    await w.ping(returned, *w.at)  # out of the tunnel
+    assert (await w.set_status(collected, food, "PICKED_UP")).status_code == 200
+    await reassign_abandoned(suspects, 1031)
+    for order, rider in held:
+        assert (await w.get(order))["rider_id"] == rider["id"]
+
+
+async def test_automatic_unassign_never_hits_the_next_rider(world):
+    """The worker decided about rider A, but the order already belongs to B."""
+    import pytest
+
+    from app.core.exceptions import AppError
+    from app.services import dispatch_service
+
+    w = await world(riders=2)
+    order, rider = await w.assigned()
+    other = next(r for r in w.riders if r != rider)
+    with pytest.raises(AppError):
+        await dispatch_service.unassign(order["id"], None, "stale decision", only_from=other["id"])
+    assert (await w.get(order))["rider_id"] == rider["id"]
+
+
 # --- bonus: batching and surge ----------------------------------------------
 async def test_two_orders_one_route_one_rider(world, sql):
     w = await world(riders=2)

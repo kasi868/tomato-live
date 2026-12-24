@@ -309,6 +309,7 @@ example value.
 | `MOCK_PAYMENTS_ENABLED` | `false` | demo payments |
 | `AUTO_ACCEPT_ON_PAYMENT` | `false` | skip the restaurant's manual accept |
 | `OFFER_TTL_SECONDS`, `RIDER_OFFLINE_SECONDS` | 30, 60 | |
+| `RIDER_ABANDON_SECONDS` | 300 | silence before an accepted order is reassigned; 0 = off |
 
 Every tuning knob (radius, batching, surge, ETA) is in `app/core/config.py`.
 
@@ -333,8 +334,8 @@ input values, and logs record paths without query strings.
 - **Redis is one node.** Losing it pauses dispatch and tracking but not ordering or payment; the next
   round of pings and a repair job rebuild its contents.
 - **One city per GEO key.** For more cities, split `riders:geo` by city.
-- **A rider silent after accepting keeps the order** until an admin reassigns it. Doing that
-  automatically risks taking food from a rider in a tunnel.
+- **A rider silent for 5 minutes before pickup loses the order**, which goes to someone else
+  (`RIDER_ABANDON_SECONDS`). After pickup only support can help: the food is with that rider.
 
 ## Feature status
 
@@ -353,6 +354,7 @@ input values, and logs record paths without query strings.
 |---|---|---|
 | Design and code | Claude wrote the architecture, application code and migrations from my prompt | Gave the brief and requirements |
 | Tests and audit | Claude wrote the tests and simulator, then audited and fixed 13 defects | Asked for the audit and reviewed the report |
+| 24 Dec: reassign orders from silent riders | Claude wrote the code and tests | Asked for it, deployed it |
 | Deployment | Claude gave the steps | Set up AWS, GitHub and the keys, deployed it and ran the live load test |
 
 The running app uses a Groq-hosted model for support questions only (see Support).

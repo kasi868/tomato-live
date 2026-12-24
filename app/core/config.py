@@ -46,6 +46,8 @@ class Settings(BaseSettings):
     # Riders and dispatch
     rider_offline_seconds: int = 60
     rider_stale_seconds: int = 15  # three missed pings: still online, but offered orders last
+    # A rider who accepted but went silent this long before pickup loses the order. 0 turns it off.
+    rider_abandon_seconds: int = 300
     offer_ttl_seconds: float = 30.0
     dispatch_radius_m: float = 5000
     dispatch_candidates: int = 200

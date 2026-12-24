@@ -84,7 +84,7 @@ Also: `payment_webhook_events` (every signed event and its outcome), `outbox`, `
 - **Redis is one node.** Losing it pauses dispatch and tracking but not ordering or payment; the next
   round of pings and a repair job rebuild its contents.
 - **One city per GEO key.** For more cities, split `riders:geo` by city.
-- **A rider silent after accepting keeps the order** until an admin reassigns it. Doing that
-  automatically risks taking food from a rider in a tunnel.
+- **A rider silent for 5 minutes before pickup loses the order**, which goes to someone else
+  (`RIDER_ABANDON_SECONDS`). After pickup only support can help: the food is with that rider.
 
 Design decisions in depth: [docs/WALKTHROUGH.md](docs/WALKTHROUGH.md).

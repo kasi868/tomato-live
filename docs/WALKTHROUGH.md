@@ -57,6 +57,10 @@ backs it up.
 
 The READY status and its dispatch event commit together (outbox), so neither exists without the other.
 
+**And if the *rider* disappears after accepting?** If they have not picked up and are silent for 5 minutes, the
+order goes back to dispatch. The worker must see the silence for 30 seconds itself, because after a Redis outage
+every rider looks silent for a moment. It then re-checks under the order lock that the same rider still holds it.
+
 ### 6. How do you prevent duplicate payment processing?
 
 The event id is a primary key. Of any number of parallel deliveries one insert wins; the others wait for

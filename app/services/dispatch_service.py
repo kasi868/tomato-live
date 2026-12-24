@@ -340,13 +340,15 @@ async def requeue_waiting(limit: int = 100) -> int:
         return count
 
 
-async def unassign(order_id: str, actor_id: str, reason: str) -> Order:
-    """Admin action before pickup, e.g. the rider's vehicle broke down."""
+async def unassign(order_id: str, actor_id: str | None, reason: str, only_from: str | None = None) -> Order:
+    """Take an order from its rider before pickup and dispatch it again: an admin's decision, or
+    (actor_id None) the rider went silent. `only_from` guards the automatic case: if the order has
+    changed hands since the caller looked, nothing happens."""
     async with session() as db, db.begin():
         order = await db.get(Order, order_id, with_for_update=LOCK)
         if order is None:
             raise not_found("order")
-        if order.status != "READY" or order.rider_id is None:
+        if order.status != "READY" or order.rider_id is None or only_from not in (None, order.rider_id):
             raise conflict("NOT_ASSIGNED", "Only an assigned order that is not picked up can be reassigned")
         await end_assignment(db, order, "CANCELLED")
         former, order.rider_id, order.assigned_at = order.rider_id, None, None

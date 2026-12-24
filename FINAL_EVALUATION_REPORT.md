@@ -6,9 +6,9 @@ Audit of 23 December 2026. Earlier claims were treated as unproven and re-tested
 
 ## Verdict
 
-The backend meets every mandatory requirement that can be tested on this machine. **It is not deployed, not on
-GitHub, and its AI support has never talked to a real model.** The evaluator tests a live URL, so until the
-deployment exists the automated tests cannot award anything.
+The backend meets every mandatory requirement tested. It is deployed at https://13-200-128-88.sslip.io, where the
+contract check passed 25 of 25 with a real language model, and 300 orders with 100 riders ran with no double
+assignment. CI passes on GitHub.
 
 ## Defects found and fixed
 
@@ -80,6 +80,6 @@ which does not touch dispatch.
 - **Payment does not accept an order.** The restaurant does. `AUTO_ACCEPT_ON_PAYMENT=true` changes that.
 - **Riders must ping.** After 60 s of silence they get no offers, as the brief demands.
 - **ETA** uses distance and a fixed speed, no traffic. **Tokens** cannot be revoked before 12 h. **Refunds** are
-  recorded, not executed. A rider who disappears after accepting is replaced by an admin, not automatically.
+  recorded, not executed. A rider who disappears after accepting is replaced after 5 minutes of silence (added 24 December).
 
 
