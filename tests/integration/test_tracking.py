@@ -132,6 +132,48 @@ async def test_heartbeat_query_token_and_bad_event_id(world, http):
     s.task.cancel()
 
 
+async def test_rider_stops_receiving_an_order_they_lost(world, http, sql):
+    """Access is checked for the whole life of the stream, not only when it opens."""
+    from app.services import dispatch_service
+
+    w = await world(riders=2)
+    order, former = await w.assigned()
+    url = f"/api/orders/{order['id']}/track"
+    lost = Stream(http, url, auth(former))
+    customer = Stream(http, url, auth(w.customers[0]))
+    await lost.wait(lambda e: e["rider_id"] == former["id"])
+    await customer.wait(lambda e: e["type"] == "snapshot")
+    await dispatch_service.unassign(order["id"], None, "test")
+    other = next(r for r in w.riders if r != former)
+    _, offer = await w.find_offer(order, riders=[other])
+    assert (await w.accept(other, offer)).status_code == 200
+    kept = Stream(http, url, auth(other))
+    await kept.wait(lambda e: e["rider_id"] == other["id"])
+    await w.ping(other, w.at[0] + 0.004, w.at[1])
+    await customer.wait(lambda e: e["type"] == "location" and e["rider_id"] == other["id"])
+    await kept.wait(lambda e: e["type"] == "location")
+    assert not [e for e in lost.events if e["rider_id"] != former["id"]]  # nothing about the new rider
+    await asyncio.wait_for(lost.closed.wait(), 2)
+    assert not customer.closed.is_set() and not kept.closed.is_set()
+    customer.task.cancel()
+    kept.task.cancel()
+
+
+async def test_stream_ends_when_the_token_expires(world, http):
+    import jwt
+
+    from app.core.config import get_settings
+
+    w = await world()
+    order = await w.order()
+    claims = {"sub": w.customers[0]["id"], "role": "customer", "iss": "tomato-live", "exp": int(time.time()) + 3}
+    short = {"token": jwt.encode(claims, get_settings().jwt_secret, algorithm="HS256")}
+    s = Stream(http, f"/api/orders/{order['id']}/track", auth(short))
+    await s.wait(lambda e: e["type"] == "snapshot")
+    assert not s.closed.is_set()
+    await asyncio.wait_for(s.closed.wait(), 5)
+
+
 async def test_slow_client_is_resynchronised():
     from app.services.tracking_service import RESYNC, Hub
 

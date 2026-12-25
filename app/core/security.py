@@ -1,4 +1,5 @@
 import asyncio
+import math
 import time
 from dataclasses import dataclass
 from typing import Literal
@@ -24,6 +25,7 @@ _DUMMY_HASH = _hasher.hash("not-a-real-password")
 class Principal:
     id: str
     role: Role
+    expires_at: float = math.inf  # epoch seconds; long-lived streams must stop then
 
 
 def create_token(user_id: str, role: str) -> str:
@@ -48,7 +50,7 @@ def decode_token(token: str) -> Principal:
         raise _unauthenticated("INVALID_TOKEN", "Token is invalid") from exc
     if claims["role"] not in ("customer", "restaurant", "rider", "admin"):
         raise _unauthenticated("INVALID_TOKEN", "Token is invalid")
-    return Principal(claims["sub"], claims["role"])
+    return Principal(claims["sub"], claims["role"], float(claims["exp"]))
 
 
 def _unauthenticated(code: str, message: str) -> AppError:

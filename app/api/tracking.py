@@ -1,6 +1,7 @@
 import asyncio
 import json
 import re
+import time
 from collections.abc import AsyncIterator
 from typing import Annotated
 
@@ -8,6 +9,7 @@ from fastapi import APIRouter, Depends, Header, Response
 from fastapi.responses import StreamingResponse
 
 from app.core.config import get_settings
+from app.core.exceptions import AppError
 from app.core.metrics import SSE_CLIENTS
 from app.core.security import Principal, stream_user
 from app.models import Order
@@ -24,6 +26,11 @@ EVENT_ID = re.compile(r"^\d{1,15}-\d{1,10}$")
 
 def frame(event_id: str, data: str) -> str:
     return f"id: {event_id}\ndata: {data}\n\n"
+
+
+def lost_access(user: Principal, event: dict) -> bool:
+    """A rider may follow an order only while it is theirs. Everyone else's access never changes."""
+    return user.role == "rider" and (event["type"] == "unassigned" or event["rider_id"] not in (None, user.id))
 
 
 async def snapshot(user: Principal, order_id: str) -> tuple[str, dict]:
@@ -54,7 +61,7 @@ async def track(
     last_event_id: Annotated[str | None, Header()] = None,
 ):
     """Live status, rider position and ETA. Reconnect with Last-Event-ID to replay what you missed.
-    The stream ends after DELIVERED or CANCELLED."""
+    The stream ends after DELIVERED or CANCELLED, when your token expires, or when a rider loses the order."""
     order = await order_service.load_visible(user, id)  # authorise before the stream starts
     resume = last_event_id if last_event_id and EVENT_ID.match(last_event_id) else None
     if resume and order.status in TERMINAL and not await tracking_service.replay(order.id, resume):
@@ -77,8 +84,11 @@ async def stream(user: Principal, order: Order, resume: str | None) -> AsyncIter
         sent, state = await snapshot(user, order.id)
         yield frame(sent, json.dumps(state))
         while state["status"] not in TERMINAL:
+            left = user.expires_at - time.time()
+            if left <= 0:
+                return
             try:
-                message = await asyncio.wait_for(queue.get(), get_settings().sse_heartbeat_seconds)
+                message = await asyncio.wait_for(queue.get(), min(left, get_settings().sse_heartbeat_seconds))
             except TimeoutError:
                 yield ": keep-alive\n\n"
                 continue
@@ -88,6 +98,8 @@ async def stream(user: Principal, order: Order, resume: str | None) -> AsyncIter
                 continue
             event_id, _, data = message.partition("|")
             event = json.loads(data)
+            if lost_access(user, event):
+                return
             # The snapshot reads PostgreSQL, which can be ahead of the stream: skip events it already
             # covers, so a client never sees the status go backwards.
             covered = event["version"] < state["version"] or (
@@ -97,6 +109,8 @@ async def stream(user: Principal, order: Order, resume: str | None) -> AsyncIter
                 continue
             sent, state = event_id, event
             yield frame(event_id, data)
+    except AppError:
+        return  # a fresh snapshot was refused: the order is no longer theirs
     finally:
         SSE_CLIENTS.dec()
         await hub.leave(order.id, queue)

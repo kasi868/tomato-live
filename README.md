@@ -216,7 +216,7 @@ data: {"type": "location", "order_id": "…", "status": "PICKED_UP", "rider_id":
 `type` is `snapshot`, `payment`, `status`, `assigned`, `unassigned`, `location` or `eta`. Events use the
 default SSE event name, so `EventSource.onmessage` works; browsers pass the token as `?token=`.
 Reconnecting with `Last-Event-ID` replays what was missed, then sends a snapshot. The stream closes
-after DELIVERED or CANCELLED.
+after DELIVERED or CANCELLED, when the token expires, or when a rider loses the order.
 
 **ETA** = distance × 1.35 (road factor) ÷ 5.5 m/s, at least 60 s per leg, plus 90 s per stop. Before
 assignment it includes cooking time left and an allowance for finding a rider. With two orders on board
@@ -355,6 +355,7 @@ input values, and logs record paths without query strings.
 | Design and code | Claude wrote the architecture, application code and migrations from my prompt | Gave the brief and requirements |
 | Tests and audit | Claude wrote the tests and simulator, then audited and fixed 13 defects | Asked for the audit and reviewed the report |
 | 24 Dec: reassign orders from silent riders | Claude wrote the code and tests | Asked for it, deployed it |
+| 25 Dec: end tracking streams when access ends | Claude found the leak, wrote the fix and tests | Asked for it, deployed it |
 | Deployment | Claude gave the steps | Set up AWS, GitHub and the keys, deployed it and ran the live load test |
 
 The running app uses a Groq-hosted model for support questions only (see Support).
