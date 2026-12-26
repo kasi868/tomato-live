@@ -1,4 +1,5 @@
 import json
+import time
 import uuid
 
 from tests.harness import auth, reply, tool_call
@@ -118,6 +119,22 @@ async def test_no_model_text_ever_reaches_the_customer(world, http2, llm):
         for word in ("accident", "7:45", "refund", "DELIVERED", "was sent"):
             assert word not in a["answer"], (name, a["answer"])
         assert a["source"] == ("llm" if name == "lie beside a valid reply" else "deterministic_fallback"), name
+
+
+async def test_slow_model_never_keeps_the_customer_waiting(world, http2, llm):
+    """The time limit covers the whole conversation with the model, not each call in it."""
+    w = await world()
+    order = await w.order()
+
+    def slow(_):
+        time.sleep(0.9)  # quick enough for one call, but the model keeps asking for more
+        return tool_call("get_order_eta", order["id"])
+
+    llm.script = slow
+    started = time.monotonic()
+    a = (await ask(http2, w.customers[0], "where is my order?", order)).json()
+    assert time.monotonic() - started < 3
+    assert a["source"] == "deterministic_fallback" and "PLACED" in a["answer"]
 
 
 async def test_ops_sees_delay_reasons(world, http):

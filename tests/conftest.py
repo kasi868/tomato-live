@@ -90,7 +90,7 @@ def stack():
     assert Base.metadata.tables
     subprocess.run([sys.executable, "-m", "alembic", "upgrade", "head"], cwd=ROOT, check=True)
     ports = free_port(), free_port()
-    llm = {"LLM_API_KEY": "stub", "LLM_BASE_URL": fake_llm.url}
+    llm = {"LLM_API_KEY": "stub", "LLM_BASE_URL": fake_llm.url, "LLM_TIMEOUT_SECONDS": "2"}
     serve = ("uvicorn", "app.main:app", "--no-access-log", "--timeout-graceful-shutdown", "3", "--port")
     processes = [
         launch(*serve, str(ports[0]), MOCK_PAYMENTS_ENABLED="true",

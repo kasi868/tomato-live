@@ -229,7 +229,8 @@ order). The model looks data up through tool calls and chooses which topics to a
 sentence from the database, so a model cannot invent anything. The answer also carries `topics`, `status`,
 `eta_seconds`, `is_late`, `delay_reason`, `tools_used` and `source`: `llm` when a model interpreted the
 question, `deterministic_fallback` when keyword rules did. Set `LLM_API_KEY`, `LLM_BASE_URL` and `LLM_MODEL` for any OpenAI-compatible
-provider that supports tools.
+provider that supports tools. The model gets 12 seconds in total (`LLM_TIMEOUT_SECONDS`); after that
+the keyword rules answer.
 
 ## Bonus features
 
@@ -356,6 +357,8 @@ input values, and logs record paths without query strings.
 | Tests and audit | Claude wrote the tests and simulator, then audited and fixed 13 defects | Asked for the audit and reviewed the report |
 | 24 Dec: reassign orders from silent riders | Claude wrote the code and tests | Asked for it, deployed it |
 | 25 Dec: end tracking streams when access ends | Claude found the leak, wrote the fix and tests | Asked for it, deployed it |
+| 26 Dec: one time limit for the whole AI answer | Claude found the problem, wrote the fix and test | Asked for it, deployed it |
+| 26 Dec: new rider no longer disconnected from tracking | Claude found and fixed a bug in its own 25 Dec change | Asked for it, deployed it |
 | Deployment | Claude gave the steps | Set up AWS, GitHub and the keys, deployed it and ran the live load test |
 
 The running app uses a Groq-hosted model for support questions only (see Support).

@@ -1,3 +1,4 @@
+import asyncio
 import logging
 import re
 from typing import Any
@@ -70,9 +71,19 @@ async def ask(user: Principal, question: str, order_id: str | None) -> dict[str,
     if get_settings().llm_api_key:
         tools = Toolbox(user)
         try:
-            topics = await agent.choose_topics(question, details["id"], tools)
+            async with asyncio.timeout(get_settings().llm_timeout_seconds):
+                topics = await agent.choose_topics(question, details["id"], tools)
             source, used = "llm", tools.used
-        except (agent.Unusable, httpx.HTTPError, KeyError, IndexError, TypeError, ValueError, AttributeError) as exc:
+        except (
+            agent.Unusable,
+            httpx.HTTPError,
+            TimeoutError,
+            KeyError,
+            IndexError,
+            TypeError,
+            ValueError,
+            AttributeError,
+        ) as exc:
             log.warning("model not usable, keyword rules instead", extra={"error": repr(exc)[:200]})
     SUPPORT.labels(source).inc()
     return {
