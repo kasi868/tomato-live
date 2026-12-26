@@ -149,6 +149,8 @@ async def test_rider_stops_receiving_an_order_they_lost(world, http, sql):
     assert (await w.accept(other, offer)).status_code == 200
     kept = Stream(http, url, auth(other))
     await kept.wait(lambda e: e["rider_id"] == other["id"])
+    # Until this event is out, a ping travels inside it instead of as its own location event.
+    await customer.wait(lambda e: e["type"] == "assigned" and e["rider_id"] == other["id"])
     await w.ping(other, w.at[0] + 0.004, w.at[1])
     await customer.wait(lambda e: e["type"] == "location" and e["rider_id"] == other["id"])
     await kept.wait(lambda e: e["type"] == "location")
@@ -157,6 +159,23 @@ async def test_rider_stops_receiving_an_order_they_lost(world, http, sql):
     assert not customer.closed.is_set() and not kept.closed.is_set()
     customer.task.cancel()
     kept.task.cancel()
+
+
+async def test_late_event_does_not_disconnect_the_new_rider(world, http, redis_direct):
+    """The new rider connects while the event that took the order from the former one is still on its way."""
+    w = await world()
+    order, rider = await w.assigned()
+    s = Stream(http, f"/api/orders/{order['id']}/track", auth(rider))
+    snapshot = await s.wait(lambda e: e["type"] == "snapshot")
+    late = {k: v for k, v in snapshot.items() if not k.startswith("_")}
+    late |= {"type": "unassigned", "rider_id": None, "version": snapshot["version"] - 1}
+    await redis_direct.publish(f"track:{order['id']}", f"{int(time.time() * 1000)}-9|{json.dumps(late)}")
+    await asyncio.sleep(0.5)
+    assert not s.closed.is_set()
+    await w.ping(rider, w.at[0] + 0.003, w.at[1])
+    await s.wait(lambda e: e["type"] == "location")
+    assert not [e for e in s.events if e["type"] == "unassigned"]
+    s.task.cancel()
 
 
 async def test_stream_ends_when_the_token_expires(world, http):

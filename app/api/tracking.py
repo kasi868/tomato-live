@@ -98,8 +98,6 @@ async def stream(user: Principal, order: Order, resume: str | None) -> AsyncIter
                 continue
             event_id, _, data = message.partition("|")
             event = json.loads(data)
-            if lost_access(user, event):
-                return
             # The snapshot reads PostgreSQL, which can be ahead of the stream: skip events it already
             # covers, so a client never sees the status go backwards.
             covered = event["version"] < state["version"] or (
@@ -107,6 +105,8 @@ async def stream(user: Principal, order: Order, resume: str | None) -> AsyncIter
             )
             if covered or id_key(event_id) <= id_key(sent):
                 continue
+            if lost_access(user, event):  # judged on current events only: a late one may be about the past
+                return
             sent, state = event_id, event
             yield frame(event_id, data)
     except AppError:
