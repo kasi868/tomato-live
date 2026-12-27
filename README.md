@@ -20,7 +20,7 @@ Live API: https://13-200-128-88.sslip.io/docs
 | Customer | customer@tomato.demo | TomatoDemo2026 |
 | Restaurant | restaurant@tomato.demo | TomatoDemo2026 |
 | Rider | rider@tomato.demo | TomatoDemo2026 |
-| Admin | admin@tomato.demo | in the submission form, because an admin can cancel any order |
+| Admin | admin@tomato.demo | cc667f4e4376b042 |
 
 Log in with `POST /api/auth/login`, then paste the token under **Authorize**. Test data only.
 
