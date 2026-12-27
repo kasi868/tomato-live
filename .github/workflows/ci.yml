@@ -66,5 +66,7 @@ jobs:
         with: { python-version: "3.12" }
       - name: Contract check against the containers
         run: pip install httpx && python scripts/blackbox_check.py http://localhost:8000
+      - name: Every endpoint answers
+        run: docker compose exec -T api python -m scripts.check_endpoints
       - if: failure()
         run: docker compose logs --tail 100

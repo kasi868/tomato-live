@@ -45,6 +45,12 @@ Check any running instance through its public API (about 40 s, uses the real 30 
 python scripts/blackbox_check.py http://localhost:8000
 ```
 
+Call every endpoint once, following one order from checkout to delivery (a few seconds, run on the server):
+
+```bash
+docker compose exec -T api python -m scripts.check_endpoints https://your-host
+```
+
 ## Architecture
 
 One codebase, two kinds of process: stateless API instances and workers. Each scales on its own.
@@ -359,6 +365,7 @@ input values, and logs record paths without query strings.
 | 25 Dec: end tracking streams when access ends | Claude found the leak, wrote the fix and tests | Asked for it, deployed it |
 | 26 Dec: one time limit for the whole AI answer | Claude found the problem, wrote the fix and test | Asked for it, deployed it |
 | 26 Dec: new rider no longer disconnected from tracking | Claude found and fixed a bug in its own 25 Dec change | Asked for it, deployed it |
+| 27 Dec: script that checks every endpoint | Claude wrote the script and the CI step | Asked for it |
 | Deployment | Claude gave the steps | Set up AWS, GitHub and the keys, deployed it and ran the live load test |
 
 The running app uses a Groq-hosted model for support questions only (see Support).
